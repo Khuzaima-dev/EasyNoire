@@ -132,6 +132,14 @@ while doc_exists:
 try:
     clear()
     debugprint(f"player names are {player_names}\nthe index for mafia is {mafias}\nthe detective index is {det}\nthe doctor index is {doc}")
+
+    while True:
+        LLM_scenario = None
+
+        for i in range(len(player_names)):
+            print(f"Player {i+1}: {player_names[i]}")
+
+        killed = input("Who do you wanna kill: ")
 except NameError:
     #avoid an error if an optional role was not assigned
     a = 0
