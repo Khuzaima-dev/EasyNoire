@@ -101,12 +101,11 @@ while doc_exists:
     possible_doc = random.randint(1, len(player_names))
     #reject impostor numbers and accept other numbers
     if possible_doc in mafias:
-        if det_exists:
-            #check whether this number matches the detective
-            if possible_doc == det:
-                continue
-            continue
         continue
+    if det_exists:
+        #check whether this number matches the detective
+        if possible_doc == det:
+            continue
     else:
         doc = possible_doc
         break
