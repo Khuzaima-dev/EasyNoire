@@ -73,9 +73,9 @@ print(imposters, 'imposters')
 
 #assign impostor role, dont use players variable after this
 #role numbers match the players' positions, starting at 1
+mafias = []
 for i in range(1, imposters + 1):
     #this creates a fresh list on each pass through the loop
-    mafias = []
     #choose a player number at random
     cur_impostor = random.randint(1, len(player_names))
     #add the number if it is not already in the list
@@ -116,7 +116,7 @@ while doc_exists:
 #now we have a player_names list, mafias (index list), det, doc
 #display the player numbers selected for each role
 try:
-    print(player_names, mafias, det, doc)
+    print(f"player names are {player_names}\nthe index for mafia is {mafias}\nthe detective index is {det}\nthe doctor index is {doc}")
 except NameError:
     #avoid an error if an optional role was not assigned
     a = 0
