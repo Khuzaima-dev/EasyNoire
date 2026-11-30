@@ -2,80 +2,121 @@ import random
 import math
 
 
-
-
 #ask users for how many players
+#keep asking until a positive whole number is entered
 def get_integer_input(thing):
-        
     x = 0
     while x <= 0:
         try:
+            #read the response and convert it to an integer
             x = int(input(f'how many {thing}: '))
         except ValueError:
             print('invalid')
             continue
+
+        #reject zero and negative values
         if x <= 0:
             print('invalid')
+
     return x
-        
+
+
+#get and display the number of players
 players = get_integer_input('players')
 print(players)
 
 
 #number of impostors, maybe default
+#ask whether to use the default count or enter a custom count
 imposters = 0
 imposters = input('default impostors? y/n: ')
 if imposters == 'y':
-    imposters = math.ceil(players/5)
+    #round up to one impostor for every five players
+    imposters = math.ceil(players / 5)
 if imposters == 'n':
+    #ask for a custom impostor count
     imposters = get_integer_input('mafias')
 
+
+#ask whether to include the detective role
 det_exists = input('do u want a detective? (y/n): ')
+#convert the answer into a true or false value
 if det_exists == 'y':
     det_exists = True
-else:   det_exists = False
+else:
+    det_exists = False
+
+
+#ask whether to include the doctor role
 doc_exists = input('do u want a doctor? (y/n): ')
+#convert the answer into a true or false value
 if doc_exists == 'y':
     doc_exists = True
-else: doc_exists = False
+else:
+    doc_exists = False
+
 
 #create a list of player names
+#ask for one name per player and save the names in order
 player_names = []
 while players > 0:
+    #keep track of how many player names are still needed
     players = players - 1
     cur_name = input(f'name of player {len(player_names) + 1} : ')
     player_names.append(cur_name)
 
+
+#display the names and the number of impostors
 print(player_names)
-print(imposters,'imposters')
+print(imposters, 'imposters')
+
 
 #assign impostor role, dont use players variable after this
-for i in range(1, imposters+1):
+#role numbers match the players' positions, starting at 1
+for i in range(1, imposters + 1):
+    #this creates a fresh list on each pass through the loop
     mafias = []
+    #choose a player number at random
     cur_impostor = random.randint(1, len(player_names))
+    #add the number if it is not already in the list
     if cur_impostor in mafias:
         continue
     else:
         mafias.append(cur_impostor)
 
+
+#keep choosing until a player who is not an impostor is found
 while det_exists:
-    possible_det = random.randint(1,len(player_names))
+    #try a random player number
+    possible_det = random.randint(1, len(player_names))
     if possible_det in mafias:
         continue
-    else: det = possible_det; break
+    else:
+        det = possible_det
+        break
 
+
+#keep choosing until a player number passes the checks below
 while doc_exists:
-    possible_doc = random.randint(1,len(player_names))
+    #try a random player number
+    possible_doc = random.randint(1, len(player_names))
+    #reject impostor numbers and accept other numbers
     if possible_doc in mafias:
         if det_exists:
+            #check whether this number matches the detective
             if possible_doc == det:
                 continue
             continue
         continue
-    else: doc = possible_doc; break
+    else:
+        doc = possible_doc
+        break
+
 
 #now we have a player_names list, mafias (index list), det, doc
+#display the player numbers selected for each role
 try:
     print(player_names, mafias, det, doc)
 except NameError:
-    a= 0
+    #avoid an error if an optional role was not assigned
+    a = 0
