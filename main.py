@@ -74,8 +74,7 @@ print(imposters, 'imposters')
 #assign impostor role, dont use players variable after this
 #role numbers match the players' positions, starting at 1
 mafias = []
-for i in range(1, imposters + 1):
-    #this creates a fresh list on each pass through the loop
+while len(mafias)< imposters:
     #choose a player number at random
     cur_impostor = random.randint(1, len(player_names))
     #add the number if it is not already in the list
