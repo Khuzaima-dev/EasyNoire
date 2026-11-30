@@ -1,6 +1,12 @@
 import random
 import math
 
+####FUNCTION TO CLEAR TERMINAL WHEN NEEDED
+import os
+def clear():
+    os.system("cls" if os.name == 'nt' else 'clear' )
+###
+
 
 #ask users for how many players
 #keep asking until a positive whole number is entered
@@ -74,7 +80,7 @@ print(imposters, 'imposters')
 #assign impostor role, dont use players variable after this
 #role numbers match the players' positions, starting at 1
 mafias = []
-while len(mafias)< imposters:
+while len(mafias) < imposters:
     #choose a player number at random
     cur_impostor = random.randint(1, len(player_names))
     #add the number if it is not already in the list
@@ -99,6 +105,7 @@ while det_exists:
 while doc_exists:
     #try a random player number
     possible_doc = random.randint(1, len(player_names))
+    print(possible_doc)
     #reject impostor numbers and accept other numbers
     if possible_doc in mafias:
         continue
@@ -106,6 +113,9 @@ while doc_exists:
         #check whether this number matches the detective
         if possible_doc == det:
             continue
+        else:
+            doc = possible_doc
+            break
     else:
         doc = possible_doc
         break
@@ -114,6 +124,7 @@ while doc_exists:
 #now we have a player_names list, mafias (index list), det, doc
 #display the player numbers selected for each role
 try:
+    clear()
     print(f"player names are {player_names}\nthe index for mafia is {mafias}\nthe detective index is {det}\nthe doctor index is {doc}")
 except NameError:
     #avoid an error if an optional role was not assigned
