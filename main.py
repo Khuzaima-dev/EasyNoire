@@ -6,6 +6,10 @@ import os
 def clear():
     os.system("cls" if os.name == 'nt' else 'clear' )
 ###
+debug_mode = True
+def debugprint(anystring):
+    if debug_mode == True:
+        print(anystring)
 
 
 #ask users for how many players
