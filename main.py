@@ -3,18 +3,14 @@ import math
 
 ####FUNCTION TO CLEAR TERMINAL WHEN NEEDED
 import os
-import subprocess
 def clear():
-    if os.name == 'nt':
-        subprocess.run(["cls"], shell=True)
-    else:
-        subprocess.run(["clear"])
+    os.system("cls" if os.name == 'nt' else 'clear' )
 ###
 debug_mode = True
 def debugprint(anystring):
     if debug_mode == True:
         print(anystring)
-
+debugprint('debugprint is enabled')
 
 #ask users for how many players
 #keep asking until a positive whole number is entered
@@ -38,7 +34,7 @@ def get_integer_input(thing):
 #get and display the number of players
 players = get_integer_input('players')
 print(players)
-roles = 0       #a variable to check if roles greater than players
+
 
 #number of impostors, maybe default
 #ask whether to use the default count or enter a custom count
@@ -50,9 +46,6 @@ if imposters == 'y':
 if imposters == 'n':
     #ask for a custom impostor count
     imposters = get_integer_input('mafias')
-    while imposters >= int(players/2):
-        print("Mafias cannot be greater or equal to civilians, Try Again!")
-        imposters = get_integer_input('mafias')
 
 
 #ask whether to include the detective role
@@ -75,7 +68,6 @@ else:
 
 #create a list of player names
 #ask for one name per player and save the names in order
-
 player_names = []
 while players > 0:
     #keep track of how many player names are still needed
@@ -100,6 +92,7 @@ while len(mafias) < imposters:
         continue
     else:
         mafias.append(cur_impostor)
+        debugprint(f'{player_names[cur_impostor]} has been made a mafia')
 
 
 #keep choosing until a player who is not an impostor is found
@@ -110,6 +103,7 @@ while det_exists:
         continue
     else:
         det = possible_det
+        debugprint(f'')
         break
 
 
@@ -136,8 +130,8 @@ while doc_exists:
 #now we have a player_names list, mafias (index list), det, doc
 #display the player numbers selected for each role
 try:
-    clear()         #clearing terminal
-    print(f"player names are {player_names}\nthe index for mafia is {mafias}\nthe detective index is {det}\nthe doctor index is {doc}")
+    clear()
+    debugprint(f"player names are {player_names}\nthe index for mafia is {mafias}\nthe detective index is {det}\nthe doctor index is {doc}")
 except NameError:
     #avoid an error if an optional role was not assigned
     a = 0
