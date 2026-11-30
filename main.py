@@ -10,6 +10,10 @@ def clear():
     else:
         subprocess.run(["clear"])
 ###
+debug_mode = True
+def debugprint(anystring):
+    if debug_mode == True:
+        print(anystring)
 
 
 #ask users for how many players
