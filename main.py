@@ -39,7 +39,7 @@ print(players)
 #number of impostors, maybe default
 #ask whether to use the default count or enter a custom count
 imposters = 0
-imposters = input('default impostors? y/n: ')
+imposters = input('default impostors? (y/n): ')
 if imposters == 'y':
     #round up to one impostor for every five players
     imposters = math.ceil(players / 5)
@@ -86,7 +86,7 @@ print(imposters, 'imposters')
 mafias = []
 while len(mafias) < imposters:
     #choose a player number at random
-    cur_impostor = random.randint(1, len(player_names))
+    cur_impostor = random.randint(0, len(player_names)-1)
     #add the number if it is not already in the list
     if cur_impostor in mafias:
         continue
@@ -130,16 +130,53 @@ while doc_exists:
 #now we have a player_names list, mafias (index list), det, doc
 #display the player numbers selected for each role
 try:
-    clear()
+    #clear()
     debugprint(f"player names are {player_names}\nthe index for mafia is {mafias}\nthe detective index is {det}\nthe doctor index is {doc}")
 
+    round = 1
     while True:
-        LLM_scenario = None
+        LLM_scenario = " "
 
+        print(f"---ROUND {round}---")
         for i in range(len(player_names)):
             print(f"Player {i+1}: {player_names[i]}")
+            
+        who_to_kill = input("Mafias! Who do you wanna kill: ")
+        killed_index = -1
+        for player in player_names:
+            killed_index = killed_index + 1
+            if who_to_kill == player:
+                killed_player = player
+                player = None
+                game_string = f"{killed_player} was killed!"
+                break
 
-        killed = input("Who do you wanna kill: ")
+        if doc_exists:
+            who_to_save = input("Doctor! Who do you wanna save: ")
+            if who_to_save == killed_player:
+                save_correct = True
+                player_names[killed_index] = killed_player
+                game_string = game_string + f" But was saved by the doctor!"
+            else:
+                game_string = game_string + f" Unfortunately doctor couldnt save {killed_player}!"
+
+        if det_exists:
+            who_to_check = input("Detective! Who do you think is the mafia: ")
+            if who_to_check in mafias:
+                check_correct = True
+                game_string = game_string + f" And detective guessed right!"
+            else:
+                game_string = game_string + f" And detective guessed wrong!"
+                
+
+        print(LLM_scenario)
+        debugprint(game_string)
+
+        
+
+        
+        
+        round = round + 1
 except NameError:
     #avoid an error if an optional role was not assigned
     a = 0
