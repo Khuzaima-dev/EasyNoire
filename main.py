@@ -3,8 +3,12 @@ import math
 
 ####FUNCTION TO CLEAR TERMINAL WHEN NEEDED
 import os
+import subprocess
 def clear():
-    os.system("cls" if os.name == 'nt' else 'clear' )
+    if os.name == 'nt':
+        subprocess.run(["cls"], shell=True)
+    else:
+        subprocess.run(["clear"])
 ###
 
 
