@@ -30,7 +30,7 @@ def get_integer_input(thing):
 #get and display the number of players
 players = get_integer_input('players')
 print(players)
-
+roles = 0       #a variable to check if roles greater than players
 
 #number of impostors, maybe default
 #ask whether to use the default count or enter a custom count
@@ -42,6 +42,9 @@ if imposters == 'y':
 if imposters == 'n':
     #ask for a custom impostor count
     imposters = get_integer_input('mafias')
+    while imposters >= int(players/2):
+        print("Mafias cannot be greater or equal to civilians, Try Again!")
+        imposters = get_integer_input('mafias')
 
 
 #ask whether to include the detective role
@@ -64,6 +67,7 @@ else:
 
 #create a list of player names
 #ask for one name per player and save the names in order
+
 player_names = []
 while players > 0:
     #keep track of how many player names are still needed
@@ -124,7 +128,7 @@ while doc_exists:
 #now we have a player_names list, mafias (index list), det, doc
 #display the player numbers selected for each role
 try:
-    clear()
+    clear()         #clearing terminal
     print(f"player names are {player_names}\nthe index for mafia is {mafias}\nthe detective index is {det}\nthe doctor index is {doc}")
 except NameError:
     #avoid an error if an optional role was not assigned
