@@ -49,6 +49,9 @@ while True:
     if choice == 'n':
         #ask for a custom impostor count
         imposters = get_integer_input('mafias')
+        if imposters >= players:
+            print('Mafias must be fewer than total players.')
+            continue
         break
     print('invalid')
 
@@ -77,13 +80,13 @@ player_names = []
 while players > 0:
     #keep track of how many player names are still needed
     players = players - 1
-    cur_name = input(f'name of player {len(player_names) + 1} : ')
+    cur_name = input(f'name of player {len(player_names) + 1} : ').strip()
     player_names.append(cur_name)
 
 
 #display the names and the number of impostors
 print(player_names)
-print(imposters, 'imposters')
+debugprint(f'{imposters} imposters')
 
 
 #assign impostor role, dont use players variable after this
@@ -102,38 +105,50 @@ while len(mafias) < imposters:
 
 #keep choosing until a player who is not an impostor is found
 det = None
-while det_exists:
-    #try a random player index
-    possible_det = random.randint(0, len(player_names) - 1)
-    if possible_det in mafias:
-        continue
-    else:
-        det = possible_det
-        debugprint(f'{player_names[det]} has been made the detective')
-        break
+available_for_det = [i for i in range(len(player_names)) if i not in mafias]
+if det_exists and available_for_det:
+    while True:
+        #try a random player index
+        possible_det = random.randint(0, len(player_names) - 1)
+        if possible_det in mafias:
+            continue
+        else:
+            det = possible_det
+            debugprint(f'{player_names[det]} has been made the detective')
+            break
+elif det_exists:
+    det_exists = False
+    debugprint('Not enough non-mafia players for a detective.')
 
 
 #keep choosing until a player number passes the checks below
 doc = None
-while doc_exists:
-    #try a random player index
-    possible_doc = random.randint(0, len(player_names) - 1)
-    print(possible_doc + 1)
-    #reject impostor numbers and accept other numbers
-    if possible_doc in mafias:
-        continue
-    if det_exists:
-        #check whether this number matches the detective
-        if possible_doc == det:
+available_for_doc = [
+    i for i in range(len(player_names))
+    if i not in mafias and (not det_exists or i != det)
+]
+if doc_exists and available_for_doc:
+    while True:
+        #try a random player index
+        possible_doc = random.randint(0, len(player_names) - 1)
+        #reject impostor numbers and accept other numbers
+        if possible_doc in mafias:
             continue
+        if det_exists:
+            #check whether this number matches the detective
+            if possible_doc == det:
+                continue
+            else:
+                doc = possible_doc
+                debugprint(f'{player_names[doc]} has been made the doctor')
+                break
         else:
             doc = possible_doc
             debugprint(f'{player_names[doc]} has been made the doctor')
             break
-    else:
-        doc = possible_doc
-        debugprint(f'{player_names[doc]} has been made the doctor')
-        break
+elif doc_exists:
+    doc_exists = False
+    debugprint('Not enough non-mafia players for a doctor.')
 
 
 #now we have a player_names list, mafias (index list), det, doc
@@ -146,6 +161,7 @@ try:
     while True:
         LLM_scenario = " "
         game_string = ""
+
 
         print(f"---ROUND {round}---")
         for i in range(len(player_names)):
@@ -197,12 +213,11 @@ try:
         for player in player_names:
             if player is not None:
                 vote = input(f"{player}! Who do you want to vote for: ").strip()
-                while vote not in player_names:
+                while vote not in player_names or vote == "":
                     print("That player is not in the game")
                     vote = input(f"{player}! Who do you want to vote for: ").strip()
                 vote_list.append(vote)
 
-        vote_count = Counter(vote_list)
         vote_count = Counter(vote_list)
         debugprint(vote_count)
 
