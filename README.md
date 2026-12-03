@@ -6,8 +6,9 @@ Mafia/Warewolf Game Simulator with LLM Integration for Scenarios
 
 ## Roadmap
 
--> we are here
+
 - phase 0- host using program to control a game
+-> we are here
 - phase 0.5- multiple kills per round with scaling
 - phase 1- gamestate along with llm outputs for scenarios, maybe even a custom prompt/ scenario
 - phase 2- hostless game
