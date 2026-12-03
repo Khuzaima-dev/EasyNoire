@@ -1,5 +1,6 @@
 import random
 import math
+from collections import Counter
 
 ####FUNCTION TO CLEAR TERMINAL WHEN NEEDED
 import os
@@ -151,43 +152,87 @@ try:
             if player_names[i] is not None:
                 print(f"Player {i+1}: {player_names[i]}")
 
-        who_to_kill = input("Mafias! Who do you wanna kill: ")
-        killed_index = -1
-        killed_player = None
-        for idx, player in enumerate(player_names):
-            if player is not None and who_to_kill == player:
-                killed_index = idx
-                killed_player = player
-                player_names[idx] = None
-                game_string = f"{killed_player} was killed!"
-                break
+        who_to_kill = input("Mafias! Who do you wanna kill: ").strip()
+        while who_to_kill not in player_names or who_to_kill == "" or player_names.index(who_to_kill) in mafias:
+            print("Invalid target! Choose a living player who is not a Mafia.")
+            who_to_kill = input("Mafias! Who do you wanna kill: ").strip()
 
-        if killed_player is None:
-            game_string = "No one was killed tonight."
+        killed_index = player_names.index(who_to_kill)
+        killed_player = who_to_kill
+        game_string = f"{killed_player} was killed!"
 
         if doc_exists:
-            who_to_save = input("Doctor! Who do you wanna save: ")
-            if killed_player is not None and who_to_save == killed_player:
+            who_to_save = input("Doctor! Who do you wanna save: ").strip()
+            while who_to_save not in player_names or who_to_save == "":
+                print("That player is not in the game!")
+                who_to_save = input("Doctor! Who do you wanna save: ").strip()
+            
+            if who_to_save == killed_player:
                 save_correct = True
-                player_names[killed_index] = killed_player
-                game_string = game_string + f" But was saved by the doctor!"
+                game_string += " But was saved by the doctor!"
             else:
-                if killed_player is not None:
-                    game_string = game_string + f" Unfortunately doctor couldnt save {killed_player}!"
+                player_names[killed_index] = None  #only kill them if the doctor misses
+                game_string += f" Unfortunately doctor couldn't save {killed_player}!"
+        else:
+            player_names[killed_index] = None  #kill them immediately if there is no doctor
 
         if det_exists:
-            who_to_check = input("Detective! Who do you think is the mafia: ")
-            checked_index = player_names.index(who_to_check) if who_to_check in player_names else -1
+            who_to_check = input("Detective! Who do you think is the mafia: ").strip()
+            while who_to_check not in player_names or who_to_check == "":
+                print("That player is not in the game!")
+                who_to_check = input("Detective! Who do you think is the mafia: ").strip()
+            
+            checked_index = player_names.index(who_to_check)
             if checked_index in mafias:
                 check_correct = True
-                game_string = game_string + f" And detective guessed right!"
+                game_string += " And detective guessed right!"
             else:
-                game_string = game_string + f" And detective guessed wrong!"
+                game_string += " And detective guessed wrong!"
 
         print(LLM_scenario)
         debugprint(game_string)
 
-        round = round + 1
+        vote_list = []
+        print("VOTING TIME!")
+        for player in player_names:
+            if player is not None:
+                vote = input(f"{player}! Who do you want to vote for: ").strip()
+                while vote not in player_names:
+                    print("That player is not in the game")
+                    vote = input(f"{player}! Who do you want to vote for: ").strip()
+                vote_list.append(vote)
+
+        vote_count = Counter(vote_list)
+        vote_count = Counter(vote_list)
+        debugprint(vote_count)
+
+        #access all values to find the highest vote count
+        max_votes = max(vote_count.values())
+
+        #loop through keys and values to find everyone with max_votes
+        top_voted = [name for name, count in vote_count.items() if count == max_votes]
+
+        if len(top_voted) == 1:
+            voted_out = top_voted[0]
+            voted_out_index = player_names.index(voted_out)
+            player_names[voted_out_index] = None  #eliminate the player
+            print(f"{voted_out} was voted out with {max_votes} votes!")
+        else:   
+            print(f"It's a tie between {', '.join(top_voted)}! No one was eliminated.")
+
+
+
+        alive_players = [p for p in player_names if p is not None]
+        alive_mafias = [m for m in mafias if player_names[m] is not None]
+        
+        if len(alive_mafias) == 0:
+            print("Civilians Win!")
+            break
+        elif len(alive_players) <= len(alive_mafias) * 2:
+            print("Mafias Win!")
+            break
+
+        round += 1
 except NameError:
     #avoid an error if an optional role was not assigned
     a = 0
