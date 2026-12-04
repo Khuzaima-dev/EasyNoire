@@ -2,7 +2,7 @@
 
 A Mafia / Werewolf game simulator with LLM integration for scenarios.
 
-> **Project status:** under development — currently at **Phase 0**.
+> **Project status:** under development — currently at **Phase 1**.
 
 ## What it is
 
@@ -87,8 +87,8 @@ round. If none match, the built-in output is used.
 
 ## Roadmap
 
-- **Phase 0** — host using the program to control a game ← we are here
-- **Phase 1** — game state and LLM-generated scenario output, custom prompts/scenarios
+- **Phase 0** — host using the program to control a game
+- **Phase 1** — game state and LLM-generated scenario output, custom prompts/scenarios ← we are here
 - **Phase 2** — hostless game
 - **Phase 3** — networking
 - **Phase 4** — UI
