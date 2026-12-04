@@ -12,8 +12,8 @@ pick a victim, optional Doctor and Detective roles act, everyone votes, and the
 win condition is checked at the end of the round.
 
 Custom scenario text can be supplied so events (a kill or a save) are described
-with your own flavor text instead of the default output. The groundwork for LLM
-generation is present in `ai_api.py` but is not yet wired into the game loop.
+with your own flavor text. When custom scenarios are off, each round's summary is
+sent to Gemini (`ai_api.py`) and the generated scenario text is shown instead.
 
 ## Features
 
@@ -28,8 +28,10 @@ generation is present in `ai_api.py` but is not yet wired into the game loop.
 
 ## Getting started
 
-Requirements: Python 3.x. No third-party packages are needed for the game
-itself. `ai_api.py` additionally needs `google-genai` and an API key file.
+Requirements: Python 3.x. Custom-scenario games need no extra packages.
+LLM-generated scenarios additionally need `google-genai` and an API key file,
+and are imported only when that mode is used. If the API call fails, the game
+falls back to the plain round summary.
 
 Run the game:
 
@@ -72,18 +74,19 @@ text as a placeholder for the killed player's name. Scenarios are stored in
 ```
 
 When custom scenarios are enabled, a matching scenario is picked at random each
-round. If none match, the built-in output is used.
+round. If none match, the plain round summary is shown.
 
 ## LLM integration (work in progress)
 
 `ai_api.py` is an early experiment using the Gemini API:
 
 - Install the dependency: `pip install google-genai`
-- Put your API key in `api_key.txt` next to the script
-- Run: `python ai_api.py`
+- Put your API key in `api_key.txt` next to the script (it is gitignored)
+- Test it directly with `python ai_api.py`, or just run `python main.py` and
+  answer `n` to custom scenarios
 
-> Note: `api_key.txt` is **not currently ignored by git**. Do not commit a real
-> key, or add it to `.gitignore` first.
+> Note: never commit `api_key.txt`. It is listed in `.gitignore`; stage files
+> explicitly (`git add ai_api.py main.py README.md`) instead of `git add .`.
 
 ## Roadmap
 

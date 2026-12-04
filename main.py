@@ -2,7 +2,6 @@ import random
 import math
 from collections import Counter
 import json
-from ai_api import ai_generate
 
 ####FUNCTION TO CLEAR TERMINAL WHEN NEEDED
 import os
@@ -254,20 +253,29 @@ try:
         if single_pc_host: clear()
         target_event = "save" if save_correct else "kill"
 
-        if custom_scenario and custom_scenarios:
+        if custom_scenario:
+            LLM_scenario = game_string
             random.shuffle(custom_scenarios)
             for scenario in custom_scenarios:
                 if scenario.get("event") != target_event:
                     continue
                 LLM_scenario = scenario["event_text"].format(victim=killed_player)
                 break
-                
 
-                    
         debugprint(game_string)
-        ai_prompt = "IMAGINE YOU ARE A MAFIA GAME HOST, NOW GENERATE A MAFIA GAME FUN SCENARIO (JUST UNDER A PARAGRAPH AND NO NAME FOR DOCTOR) FOR THIS ROUND I WILL ATTATCH THE GAME RESULT STRING ALONG IN NEXT LINE: " + game_string
+        ai_prompt = (
+            "IMAGINE YOU ARE A MAFIA GAME HOST, NOW GENERATE A MAFIA GAME FUN "
+            "SCENARIO (JUST UNDER A PARAGRAPH AND NO NAME FOR DOCTOR) FOR THIS "
+            "ROUND I WILL ATTATCH THE GAME RESULT STRING ALONG IN NEXT LINE: "
+            + game_string
+        )
         if not custom_scenario:
-            LLM_scenario = ai_generate(ai_prompt)
+            try:
+                from ai_api import ai_generate
+                LLM_scenario = ai_generate(ai_prompt)
+            except Exception as e:
+                print(f"LLM generation failed ({e}); using the game summary instead.")
+                LLM_scenario = game_string
 
         print(f"{LLM_scenario}")
 
