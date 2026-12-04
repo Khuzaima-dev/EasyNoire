@@ -1,0 +1,12 @@
+[
+  {
+    "id": 0,
+    "event": "kill",
+    "event_text": "Musab ne {victim} ko mardia"
+  },
+  {
+    "id": 1,
+    "event": "save",
+    "event_text": "daxaab ne {victim} ko teeka thok ke bacha liya"
+  }
+]

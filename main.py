@@ -1,17 +1,33 @@
 import random
 import math
 from collections import Counter
+import json
 
 ####FUNCTION TO CLEAR TERMINAL WHEN NEEDED
 import os
 def clear():
     os.system("cls" if os.name == 'nt' else 'clear' )
-###
+############################################
+
 debug_mode = True
 def debugprint(anystring):
     if debug_mode == True:
         print(anystring)
 debugprint('debugprint is enabled')
+
+#path to the scenarios csv file
+base_dir = os.path.dirname(os.path.abspath(__file__))      #get the directory of the current file
+data_dir = os.path.join(base_dir, "scenarios")                   #data/ folder
+os.makedirs(data_dir, exist_ok=True)                       #create the folder if it is missing
+custom_scenarios_file = os.path.join(data_dir, "custom_scenarios.json")     
+
+#ask if custom scenarios
+custom_scenario = input('do u want custom scripts? (y/n): ').strip().lower()
+#convert the answer into a true or false value
+if custom_scenario == 'y':
+    custom_scenario = True
+else:
+    custom_scenario = False
 
 #ask users for how many players
 #keep asking until a positive whole number is entered
@@ -158,10 +174,22 @@ try:
     debugprint(f"player names are {player_names}\nthe index for mafia is {mafias}\nthe detective index is {det}\nthe doctor index is {doc}")
 
     round = 1
+
+    try:
+        with open(custom_scenarios_file, "r", encoding="utf-8") as f:
+            custom_scenarios = json.load(f)
+    except FileNotFoundError:
+        custom_scenarios = []
+    except json.JSONDecodeError:
+        print("Warning: custom_scenarios.json has a syntax error.")
+        custom_scenarios = []
+
     while True:
         LLM_scenario = " "
         game_string = ""
 
+        save_correct = False
+        check_correct = False
 
         print(f"---ROUND {round}---")
         for i in range(len(player_names)):
@@ -205,7 +233,23 @@ try:
             else:
                 game_string += " And detective guessed wrong!"
 
-        print(LLM_scenario)
+
+        target_event = "save" if save_correct else "kill"
+
+        if custom_scenario and custom_scenarios:
+            random.shuffle(custom_scenarios)
+            for scenario in custom_scenarios:
+                if scenario.get("event") != target_event:
+                    continue
+                LLM_scenario = scenario["event_text"].format(victim=killed_player)
+                break
+                
+
+                    
+
+        
+        victim = killed_player
+        print(f"{LLM_scenario}")
         debugprint(game_string)
 
         vote_list = []
