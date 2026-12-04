@@ -2,13 +2,14 @@ import random
 import math
 from collections import Counter
 import json
+from ai_api import ai_generate
 
 ####FUNCTION TO CLEAR TERMINAL WHEN NEEDED
 import os
 def clear():
     os.system("cls" if os.name == 'nt' else 'clear' )
 ############################################
-
+single_pc_host = True
 debug_mode = True
 def debugprint(anystring):
     if debug_mode == True:
@@ -246,11 +247,13 @@ try:
                 
 
                     
-
-        
-        victim = killed_player
-        print(f"{LLM_scenario}")
         debugprint(game_string)
+        ai_prompt = "IMAGINE YOU ARE A MAFIA GAME HOST, NOW GENERATE A MAFIA GAME FUN SCENARIO (JUST UNDER A PARAGRAPH AND NO NAME FOR DOCTOR) FOR THIS ROUND I WILL ATTATCH THE GAME RESULT STRING ALONG IN NEXT LINE: " + game_string
+        if not custom_scenario:
+            LLM_scenario = ai_generate(ai_prompt)
+
+        print(f"{LLM_scenario}")
+
 
         vote_list = []
         print("VOTING TIME!")
@@ -260,6 +263,7 @@ try:
                 while vote not in player_names or vote == "":
                     print("That player is not in the game")
                     vote = input(f"{player}! Who do you want to vote for: ").strip()
+                    if single_pc_host: clear()
                 vote_list.append(vote)
 
         vote_count = Counter(vote_list)
@@ -292,6 +296,7 @@ try:
             break
 
         round += 1
+        if single_pc_host: clear()
 except NameError:
     #avoid an error if an optional role was not assigned
     a = 0
