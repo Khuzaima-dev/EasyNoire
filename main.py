@@ -10,7 +10,10 @@ def clear():
     os.system("cls" if os.name == 'nt' else 'clear' )
 ############################################
 single_pc_host = True
-debug_mode = True
+debug_mode = False
+if debug_mode == True:
+    single_pc_host = False
+######################## DEBUG MODEE AND SINGLE_PC_HOST
 def debugprint(anystring):
     if debug_mode == True:
         print(anystring)
@@ -186,6 +189,7 @@ try:
         custom_scenarios = []
 
     while True:
+        if single_pc_host: clear()
         LLM_scenario = " "
         game_string = ""
 
@@ -201,12 +205,18 @@ try:
         while who_to_kill not in player_names or who_to_kill == "" or player_names.index(who_to_kill) in mafias:
             print("Invalid target! Choose a living player who is not a Mafia.")
             who_to_kill = input("Mafias! Who do you wanna kill: ").strip()
-
+        if single_pc_host: clear()
         killed_index = player_names.index(who_to_kill)
         killed_player = who_to_kill
         game_string = f"{killed_player} was killed!"
 
         if doc_exists:
+            if single_pc_host:
+                clear()
+                print(f"---ROUND {round}---")
+            for i in range(len(player_names)):
+                if player_names[i] is not None:
+                    print(f"Player {i+1}: {player_names[i]}")
             who_to_save = input("Doctor! Who do you wanna save: ").strip()
             while who_to_save not in player_names or who_to_save == "":
                 print("That player is not in the game!")
@@ -221,7 +231,14 @@ try:
         else:
             player_names[killed_index] = None  #kill them immediately if there is no doctor
 
+
         if det_exists:
+            if single_pc_host:
+                clear()
+                print(f"---ROUND {round}---")
+            for i in range(len(player_names)):
+                if player_names[i] is not None:
+                    print(f"Player {i+1}: {player_names[i]}")
             who_to_check = input("Detective! Who do you think is the mafia: ").strip()
             while who_to_check not in player_names or who_to_check == "":
                 print("That player is not in the game!")
@@ -234,7 +251,7 @@ try:
             else:
                 game_string += " And detective guessed wrong!"
 
-
+        if single_pc_host: clear()
         target_event = "save" if save_correct else "kill"
 
         if custom_scenario and custom_scenarios:
@@ -263,7 +280,6 @@ try:
                 while vote not in player_names or vote == "":
                     print("That player is not in the game")
                     vote = input(f"{player}! Who do you want to vote for: ").strip()
-                    if single_pc_host: clear()
                 vote_list.append(vote)
 
         vote_count = Counter(vote_list)
@@ -294,9 +310,8 @@ try:
         elif len(alive_players) <= len(alive_mafias) * 2:
             print("Mafias Win!")
             break
-
+        input("\nPress Enter to continue to the next round...")
         round += 1
-        if single_pc_host: clear()
 except NameError:
     #avoid an error if an optional role was not assigned
     a = 0
