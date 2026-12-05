@@ -292,7 +292,7 @@ try:
 
         vote_count = Counter(vote_list)
         debugprint(vote_count)
-
+        if single_pc_host: clear()
         #access all values to find the highest vote count
         max_votes = max(vote_count.values())
 
