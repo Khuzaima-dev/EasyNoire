@@ -25,7 +25,7 @@ os.makedirs(data_dir, exist_ok=True)                       #create the folder if
 custom_scenarios_file = os.path.join(data_dir, "custom_scenarios.json")     
 
 #ask if custom scenarios
-custom_scenario = input('do u want custom scripts? (y/n): ').strip().lower()
+custom_scenario = input('do u want custom scenarios (n means genAI scenarios)? (y/n): ').strip().lower()
 #convert the answer into a true or false value
 if custom_scenario == 'y':
     custom_scenario = True
